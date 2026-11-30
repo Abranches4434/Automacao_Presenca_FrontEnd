@@ -1,0 +1,50 @@
+import { API_BASE } from './config.js';
+import { getTokens, setTokens } from './session.js';
+
+export class ApiError extends Error {
+  constructor(status, message, fields) { super(message); this.status = status; this.fields = fields; }
+}
+
+async function raw(path, { method = 'GET', body, auth = true } = {}) {
+  const headers = { Accept: 'application/json' };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const t = getTokens();
+  if (auth && t?.accessToken) headers.Authorization = `Bearer ${t.accessToken}`;
+  try {
+    return await fetch(API_BASE + path, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+  } catch {
+    throw new ApiError(0, `Não foi possível conectar ao servidor (${API_BASE}). Verifique se o backend está no ar e se o CORS libera esta origem.`);
+  }
+}
+
+let refreshing = null;
+export async function refreshTokens() {
+  const t = getTokens();
+  if (!t?.refreshToken) return false;
+  refreshing ??= (async () => {
+    try {
+      const r = await raw('/auth/refresh', { method: 'POST', body: { refreshToken: t.refreshToken }, auth: false });
+      if (!r.ok) return false;
+      setTokens(await r.json());
+      return true;
+    } catch { return false; } finally { refreshing = null; }
+  })();
+  return refreshing;
+}
+
+async function parse(r) {
+  if (r.status === 204) return null;
+  const ct = r.headers.get('content-type') || '';
+  const data = ct.includes('json') ? await r.json().catch(() => null) : null;
+  if (!r.ok) throw new ApiError(r.status, data?.message || `Erro ${r.status}`, data?.fields);
+  return data;
+}
+
+export async function http(path, opts = {}) {
+  let r = await raw(path, opts);
+  if (r.status === 401 && opts.auth !== false) {
+    if (await refreshTokens()) r = await raw(path, opts);
+    else { setTokens(null); window.dispatchEvent(new Event('pd:logout')); }
+  }
+  return parse(r);
+}
