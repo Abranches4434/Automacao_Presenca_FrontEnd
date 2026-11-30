@@ -71,6 +71,56 @@ export async function renderAdmin(arg) {
     return;
   }
 
+  // Períodos letivos
+  if (recurso === 'periodos') {
+    let data;
+    try { data = await api.adminListar('periodos-letivos'); } catch (e) { layout('Períodos letivos', state.me.usuario.nome, errBox(e)); return; }
+    const items = Array.isArray(data) ? data : (data.content || []);
+    const rows = items.map(p => `<tr><td>${esc(p.nome || '')}</td><td>${esc(p.dataInicio || '')}</td><td>${esc(p.dataFim || '')}</td><td>${esc(p.situacao || '')}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nenhum período.</td></tr>';
+    layout('Períodos letivos', state.me.usuario.nome, `<div class="card"><h2>Períodos letivos</h2><div class="card tw"><table class="tbl"><thead><tr><th>Nome</th><th>Início</th><th>Fim</th><th>Situação</th></tr></thead><tbody>${rows}</tbody></table></div></div>`);
+    return;
+  }
+
+  // Turmas
+  if (recurso === 'turmas') {
+    let data;
+    try { data = await api.adminListar('turmas'); } catch (e) { layout('Turmas', state.me.usuario.nome, errBox(e)); return; }
+    const items = Array.isArray(data) ? data : (data.content || []);
+    const rows = items.map(t => `<tr><td>${esc(t.disciplina?.nome || '')}</td><td>${esc(t.codigo || '')}</td><td>${esc(t.professor?.nome || '')}</td><td>${t.vagasOcupadas || 0}/${t.vagas || 0}</td><td>${esc(t.situacao || '')}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Nenhuma turma.</td></tr>';
+    layout('Turmas', state.me.usuario.nome, `<div class="card"><h2>Turmas</h2><div class="card tw"><table class="tbl"><thead><tr><th>Disciplina</th><th>Código</th><th>Professor</th><th>Vagas</th><th>Situação</th></tr></thead><tbody>${rows}</tbody></table></div></div>`);
+    return;
+  }
+
+  // Matrículas
+  if (recurso === 'matriculas') {
+    let data;
+    try { data = await api.adminListar('matriculas'); } catch (e) { layout('Matrículas', state.me.usuario.nome, errBox(e)); return; }
+    const items = Array.isArray(data) ? data : (data.content || []);
+    const rows = items.map(m => `<tr><td>${esc(m.estudante?.nome || '')}</td><td>${esc(m.turma?.disciplinaNome || '')}</td><td>${esc(m.turma?.codigo || '')}</td><td>${esc(m.situacao || '')}</td><td>${m.mediaFinal ?? '—'}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Nenhuma matrícula.</td></tr>';
+    layout('Matrículas', state.me.usuario.nome, `<div class="card"><h2>Matrículas</h2><div class="card tw"><table class="tbl"><thead><tr><th>Estudante</th><th>Disciplina</th><th>Turma</th><th>Situação</th><th>Média</th></tr></thead><tbody>${rows}</tbody></table></div></div>`);
+    return;
+  }
+
+  // Aulas
+  if (recurso === 'aulas') {
+    let data;
+    try { data = await api.adminListar('aulas'); } catch (e) { layout('Aulas', state.me.usuario.nome, errBox(e)); return; }
+    const items = Array.isArray(data) ? data : (data.content || []);
+    const rows = items.map(a => `<tr><td>${esc(a.disciplinaNome || '')}</td><td>${esc(a.turmaCodigo || '')}</td><td>${esc(a.data || '')}</td><td>${esc(a.horaInicio || '')}–${esc(a.horaFim || '')}</td><td>${esc(a.status || '')}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Nenhuma aula.</td></tr>';
+    layout('Aulas', state.me.usuario.nome, `<div class="card"><h2>Aulas</h2><div class="card tw"><table class="tbl"><thead><tr><th>Disciplina</th><th>Turma</th><th>Data</th><th>Horário</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div></div>`);
+    return;
+  }
+
+  // Auditoria
+  if (recurso === 'auditoria') {
+    let data;
+    try { data = await api.adminListar('auditoria'); } catch (e) { layout('Auditoria', state.me.usuario.nome, errBox(e)); return; }
+    const items = Array.isArray(data) ? data : (data.content || []);
+    const rows = items.map(l => `<tr><td>${esc(l.acao || '')}</td><td>${esc(l.entidade || '')}</td><td>${esc(l.ocorridoEm || '')}</td><td>${esc(l.usuarioId || '')}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nenhum registro.</td></tr>';
+    layout('Auditoria', state.me.usuario.nome, `<div class="card"><h2>Auditoria</h2><div class="card tw"><table class="tbl"><thead><tr><th>Ação</th><th>Entidade</th><th>Data/hora</th><th>Usuário</th></tr></thead><tbody>${rows}</tbody></table></div></div>`);
+    return;
+  }
+
   // Demais recursos: placeholder
   layout(recurso.charAt(0).toUpperCase() + recurso.slice(1), state.me.usuario.nome, `
     <div class="card"><p class="muted">Recurso "${esc(recurso)}" em desenvolvimento.</p></div>
