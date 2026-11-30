@@ -32,7 +32,8 @@ async function nav() {
   if (!state.role) {
     state.role = 'ADMIN';
   }
-  const [name, arg] = location.hash.slice(1).split('/');
+  const [name, ...rest] = location.hash.slice(1).split('/');
+  const arg = rest.join('/');
   const page = routes[state.role][name];
   if (!page) return location.hash.slice(1) === '' ? null : go('');
   page(arg);

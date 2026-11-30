@@ -27,5 +27,12 @@ export const api = {
   chamada: aulaId => http(`/aulas/${aulaId}/chamada`),                   // { codigo, expiraEm }
   aula: aulaId => http(`/aulas/${aulaId}`),
   presencasDaAula: aulaId => http(`/aulas/${aulaId}/presencas`),         // PresencaResponse[]
-  matriculasDaTurma: turmaId => http(`/turmas/${turmaId}/matriculas?size=300`) // Page<MatriculaResponse>
+  matriculasDaTurma: turmaId => http(`/turmas/${turmaId}/matriculas?size=300`), // Page<MatriculaResponse>
+
+  // --- Administração (somente perfil ADMIN)
+  adminListar: (recurso, params = '') => http(`/${recurso}${params}`),
+  adminCriar: (recurso, body) => http(`/${recurso}`, { method: 'POST', body }),
+  adminEditar: (recurso, id, body) => http(`/${recurso}/${id}`, { method: 'PUT', body }),
+  adminDesativar: (recurso, id) => http(`/${recurso}/${id}`, { method: 'DELETE' }),
+  adminReativar: (recurso, id) => http(`/${recurso}/${id}/reativar`, { method: 'PATCH' })
 };
