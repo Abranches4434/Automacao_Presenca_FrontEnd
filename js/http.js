@@ -5,8 +5,8 @@ export class ApiError extends Error {
   constructor(status, message, fields) { super(message); this.status = status; this.fields = fields; }
 }
 
-async function raw(path, { method = 'GET', body, auth = true } = {}) {
-  const headers = { Accept: 'application/json' };
+async function raw(path, { method = 'GET', body, auth = true, accept = 'application/json' } = {}) {
+  const headers = { Accept: accept };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const t = getTokens();
   if (auth && t?.accessToken) headers.Authorization = `Bearer ${t.accessToken}`;
@@ -38,6 +38,26 @@ async function parse(r) {
   const data = ct.includes('json') ? await r.json().catch(() => null) : null;
   if (!r.ok) throw new ApiError(r.status, data?.message || `Erro ${r.status}`, data?.fields);
   return data;
+}
+
+// Monta a query string ignorando valores vazios: qs({ q: 'a', status: '' }) -> '?q=a'
+export const qs = (o = {}) => {
+  const p = new URLSearchParams();
+  Object.entries(o).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '') p.append(k, v); });
+  const s = p.toString();
+  return s ? '?' + s : '';
+};
+
+// Baixa um arquivo protegido (PDF/CSV). O nome vem do front: o CORS do backend não expõe Content-Disposition.
+export async function download(path, nomeArquivo) {
+  const opts = { accept: '*/*' };
+  let r = await raw(path, opts);
+  if (r.status === 401 && (await refreshTokens())) r = await raw(path, opts);
+  if (!r.ok) return parse(r);
+  const url = URL.createObjectURL(await r.blob());
+  const a = Object.assign(document.createElement('a'), { href: url, download: nomeArquivo });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export async function http(path, opts = {}) {

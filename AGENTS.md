@@ -15,7 +15,8 @@ para os perfis **aluno** e **professor**. Consome um backend Spring Boot já exi
 - `index.html` · `css/styles.css` (tokens + componentes do design system)
 - `js/config.js` (`API_BASE`) · `js/http.js` (fetch + JWT + refresh automático em 401) · `js/api.js` (endpoints)
 - `js/session.js` (tokens em sessionStorage) · `js/format.js` (datas/etiquetas, funções puras) · `js/utils.js` (estado, helpers)
-- `js/ui/layout.js` (menu lateral desktop, abas no mobile, alternância de perfil) · `js/pages/` (`login.js`, `aluno.js`, `professor.js`)
+- `js/ui/layout.js` (menu por perfil, abas no mobile, alternância aluno/professor/admin) · `js/ui/kit.js` (formModal, tabela, paginação, filtros, rótulos de enums, exportação)
+- `js/pages/`: `login.js` (+ esqueci/redefinir senha), `perfil.js` (perfil + grade), `aluno.js`, `professor.js`, `turma.js` e `aula.js` (compartilhadas professor/admin, `admin` liga ações extras), `admin.js` (config `R` por recurso + detalhes)
 - `js/main.js` (rotas por hash `#`, controle de acesso por perfil)
 
 ## Rodar localmente
@@ -34,13 +35,15 @@ Perfil `dev` do backend cria usuários de teste (senha `Senha1234`): `prof.dev@i
   `GET /me/matriculas/{id}/presencas` (`resumo` + `aulas[]`), `POST /aulas/{id}/checkin {codigo}`.
 - Professor: `GET /me/aulas?perfil=PROFESSOR`, `POST /aulas/{id}/abrir-chamada {duracaoMinutos?}`, `POST /aulas/{id}/encerrar-chamada`,
   `GET /aulas/{id}/chamada` → `{codigo, expiraEm}`, `GET /aulas/{id}`, `GET /aulas/{id}/presencas`, `GET /turmas/{id}/matriculas?size=300`.
-- Também existe `PUT /aulas/{id}/presencas` (lançamento manual pelo professor) — **ainda não usado no frontend**.
+- Lista completa em `js/api.js`; todos os endpoints do backend estão no front, exceto BLE (só mobile) e `limpar-dados` (header `X-Confirmacao` bloqueado pelo CORS).
+- Listagens são `Page`: aceitar `{content, totalPages, number}` e `{content, page:{...}}` (`pg()` em `kit.js`). `max-page-size` = 100 (selects carregam no máximo 100 itens).
+- Exportações (PDF/CSV) via `download()` em `http.js`; o nome do arquivo é gerado no front (CORS não expõe `Content-Disposition`).
 - Código da chamada é **fixo** (não rotativo) e expira; encerrar chamada gera falta para quem não registrou.
 - Datas vêm como hora de parede (LocalDate/LocalTime/LocalDateTime, sem fuso); `LocalDateTime` pode vir sem segundos quando `:00` (ver `format.js`).
 - Erros: JSON `{status, message, fields?}`.
 
 ## Estado atual e pendências
-- Testado: camada de dados contra servidor falso. **Nunca testado contra o backend real e nunca visto no navegador** — validar telas e fluxos primeiro.
-- Sem painel de administração (perfil só-ADMIN vê aviso). Produção só cria o admin; faltam alunos/professores/turmas/matrículas para uso real.
+- Todas as telas renderizadas sem erros num DOM simulado (jsdom) com respostas no formato dos DTOs. **Ainda não testado contra o backend real no navegador.**
+- Selects de cadastro (estudantes, turmas, usuários) carregam até 100 itens (limite do backend); com mais registros será preciso busca.
 - Ícones de marcador em `js/icons.js` são aproximações; trocar pelos paths oficiais `mdiMapMarkerOutline/Radius/Check` de `@mdi/js` para fidelidade ao mobile.
-- Ideias: botão de presença manual (professor), painel admin, testes automatizados.
+- Ideias: testes automatizados no repositório.
