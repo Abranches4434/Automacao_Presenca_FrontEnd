@@ -11,7 +11,7 @@ import { layout, sair } from './ui/layout.js';
 const routes = {
   ESTUDANTE: { '': pageAlunoHome, disciplina: pageAlunoDisciplina },
   PROFESSOR: { '': pageProfessorHome, pauta: pagePauta },
-  ADMIN: { '': renderAdmin }
+  ADMIN: { '': renderAdmin, admin: renderAdmin }
 };
 
 async function nav() {
