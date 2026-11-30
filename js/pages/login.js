@@ -38,11 +38,20 @@ export function renderTrocaSenha(msg = '') {
   $app.querySelector('#f').onsubmit = async ev => {
     ev.preventDefault();
     const err = $app.querySelector('#err'); err.textContent = '';
+    const nova = $app.querySelector('#n').value;
+    let usuario;
     try {
-      await api.trocarSenha($app.querySelector('#a').value, $app.querySelector('#n').value);
-      const { refreshTokens } = await import('../http.js');
-      await refreshTokens();            // renova o token sem a flag de senha temporária
-      sessionStorage.setItem('pd_temp', ''); emit('pd:nav');
-    } catch (x) { err.textContent = (x.fields && x.fields.map(f => f.message).join(' ')) || x.message; }
+      ({ usuario } = await api.me());      // /me é liberado com senha temporária; precisamos do e-mail para o novo login
+      await api.trocarSenha($app.querySelector('#a').value, nova);
+    } catch (x) { err.textContent = (x.fields && x.fields.map(f => f.message).join(' ')) || x.message; return; }
+    // PATCH /me/senha revoga todos os refresh tokens do usuário, então /auth/refresh falharia e o access token
+    // antigo (com a flag senhaTemporaria) continuaria sendo usado, gerando 403 em tudo. Entramos de novo com a nova senha.
+    try {
+      const t = await api.login(usuario.email, nova);
+      sessionStorage.setItem('pd_temp', t.senhaTemporaria ? '1' : ''); emit('pd:nav');
+    } catch {
+      setTokens(null); sessionStorage.setItem('pd_temp', '');
+      renderLogin('Senha alterada. Entre novamente com a nova senha.');
+    }
   };
 }

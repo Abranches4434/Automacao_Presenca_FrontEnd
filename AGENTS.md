@@ -27,6 +27,8 @@ Perfil `dev` do backend cria usuários de teste (senha `Senha1234`): `prof.dev@i
 ## Contratos do backend (lidos do código)
 - Auth: `POST /auth/login {email,senha}` → `{accessToken, refreshToken, expiresIn, tokenType, senhaTemporaria}`; `POST /auth/refresh {refreshToken}`; `POST /auth/logout`.
   Com `senhaTemporaria`, só `/me`, `/me/senha` e `/auth/*` funcionam até `PATCH /me/senha {senhaAntiga, novaSenha}`.
+  `PATCH /me/senha` **revoga todos os refresh tokens**: depois dele é preciso novo `POST /auth/login` (o refresh falha e o
+  access token antigo mantém a flag `senhaTemporaria`, gerando 403 em todas as rotas). O admin inicial nasce com senha temporária.
 - `GET /me` → `{usuario, perfis[ADMIN|PROFESSOR|ESTUDANTE], estudante, professor}`
 - Aluno: `GET /me/aulas?perfil=ESTUDANTE` (aulas de hoje, com `minhaPresenca`), `GET /me/matriculas?size=100` (Page),
   `GET /me/matriculas/{id}/presencas` (`resumo` + `aulas[]`), `POST /aulas/{id}/checkin {codigo}`.
