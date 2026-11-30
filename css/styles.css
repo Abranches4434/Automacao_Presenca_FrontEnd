@@ -11,6 +11,10 @@ button{font:inherit;cursor:pointer}h1,h2,h3,p{margin:0}
 .head{background:var(--primary-dark);color:#fff;padding:24px 16px 28px;border-radius:0 0 28px 28px}
 .head h1{font-size:24px;font-weight:800}.head p{color:var(--on-primary-soft);font-size:13px;margin-top:2px}
 .wrap{max-width:960px;margin:0 auto;padding:16px}
+.admin-list{list-style:none;padding:0;margin:12px 0 0}
+.admin-list li{margin:8px 0}
+.admin-list a{display:block;padding:12px 16px;border-radius:16px;background:var(--primary-soft);color:var(--primary);font-weight:600;text-decoration:none}
+.admin-list a:hover{background:var(--primary);color:#fff}
 .head .wrap{padding:0}
 .grid{display:grid;gap:12px}
 .cols{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}

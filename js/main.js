@@ -4,12 +4,14 @@ import { getTokens, setTokens } from './session.js';
 import { renderLogin, renderTrocaSenha } from './pages/login.js';
 import { pageAlunoHome, pageAlunoDisciplina } from './pages/aluno.js';
 import { pageProfessorHome, pagePauta } from './pages/professor.js';
+import { renderAdmin } from './pages/admin.js';
 import { layout, sair } from './ui/layout.js';
 
 // Controle de acesso: cada perfil só enxerga as próprias rotas (o backend também valida por papel).
 const routes = {
   ESTUDANTE: { '': pageAlunoHome, disciplina: pageAlunoDisciplina },
-  PROFESSOR: { '': pageProfessorHome, pauta: pagePauta }
+  PROFESSOR: { '': pageProfessorHome, pauta: pagePauta },
+  ADMIN: { '': renderAdmin }
 };
 
 async function nav() {
@@ -27,9 +29,8 @@ async function nav() {
     const salvo = sessionStorage.getItem('pd_role');
     state.role = perfis.includes(salvo) ? salvo : perfis.includes('ESTUDANTE') ? 'ESTUDANTE' : perfis.includes('PROFESSOR') ? 'PROFESSOR' : null;
   }
-  if (!state.role) { // usuário só administrador
-    layout('Presença Digital', state.me.usuario.nome, '<div class="card"><div class="title">Perfil administrativo</div><p class="muted">Esta versão do frontend atende aluno e professor. O painel de administração não está incluído.</p></div>');
-    return;
+  if (!state.role) {
+    state.role = 'ADMIN';
   }
   const [name, arg] = location.hash.slice(1).split('/');
   const page = routes[state.role][name];
