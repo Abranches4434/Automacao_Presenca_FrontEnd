@@ -39,6 +39,38 @@ export async function renderAdmin(arg) {
     return;
   }
 
+  // Listagens simples para outros recursos
+  const simples = {
+    estudantes: (it) => `<tr><td>${esc(it.nome || '')}</td><td>${esc(it.registroAcademico || '')}</td><td>${esc(it.curso?.nome || '')}</td><td>${esc(it.situacaoAcademica || '')}</td></tr>`,
+    professores: (it) => `<tr><td>${esc(it.nome || '')}</td><td>${esc(it.registro || '')}</td><td>${esc(it.departamento || '')}</td><td>${esc(it.titulacao || '')}</td></tr>`,
+    cursos: (it) => `<tr><td>${esc(it.codigo || '')}</td><td>${esc(it.nome || '')}</td><td>${it.duracaoSemestres || ''}</td><td>${it.status === false ? 'Inativo' : 'Ativo'}</td></tr>`,
+    disciplinas: (it) => `<tr><td>${esc(it.codigo || '')}</td><td>${esc(it.nome || '')}</td><td>${it.cargaHoraria || ''}</td><td>${it.status === false ? 'Inativa' : 'Ativa'}</td></tr>`
+  };
+  if (simples[recurso]) {
+    let data;
+    try {
+      data = await api.adminListar(recurso === 'estudantes' ? 'estudantes' : recurso);
+    } catch (e) {
+      layout(recurso, state.me.usuario.nome, errBox(e));
+      return;
+    }
+    const items = Array.isArray(data) ? data : (data.content || []);
+    const rows = items.map(simples[recurso]).join('') || '<tr><td colspan="4" class="muted">Nenhum registro.</td></tr>';
+    const headers = {
+      estudantes: ['Nome', 'RA', 'Curso', 'Situação'],
+      professores: ['Nome', 'Registro', 'Departamento', 'Titulação'],
+      cursos: ['Código', 'Nome', 'Semestres', 'Status'],
+      disciplinas: ['Código', 'Nome', 'Carga horária', 'Status']
+    }[recurso];
+    layout(recurso.charAt(0).toUpperCase() + recurso.slice(1), state.me.usuario.nome, `
+      <div class="card">
+        <h2>${recurso.charAt(0).toUpperCase() + recurso.slice(1)}</h2>
+        <div class="card tw"><table class="tbl"><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+      </div>
+    `);
+    return;
+  }
+
   // Demais recursos: placeholder
   layout(recurso.charAt(0).toUpperCase() + recurso.slice(1), state.me.usuario.nome, `
     <div class="card"><p class="muted">Recurso "${esc(recurso)}" em desenvolvimento.</p></div>
