@@ -46,5 +46,14 @@ export async function http(path, opts = {}) {
     if (await refreshTokens()) r = await raw(path, opts);
     else { setTokens(null); window.dispatchEvent(new Event('pd:logout')); }
   }
+  // Token emitido com senha temporária (flag no JWT) mas a senha já foi trocada: o refresh foi revogado no
+  // PATCH /me/senha, então só um novo login gera token válido. Sem isso, toda rota protegida responde 403.
+  if (r.status === 403 && opts.auth !== false) {
+    const err = await parse(r).catch(e => e);
+    if (/troca de senha obrigat/i.test(err?.message || '')) {
+      setTokens(null); sessionStorage.removeItem('pd_temp'); window.dispatchEvent(new Event('pd:logout'));
+    }
+    throw err;
+  }
   return parse(r);
 }
