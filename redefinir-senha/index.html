@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Presença Digital — Redefinir senha</title>
+<!-- Destino do link do e-mail (RESET_PASSWORD_URL = <site>/redefinir-senha?token=). Repassa o token para a tela do app. -->
+<script>
+  var t = new URLSearchParams(location.search).get('token') || '';
+  location.replace('../#redefinir/' + encodeURIComponent(t));
+</script>
+</head>
+<body><p>Redirecionando… <a href="../#redefinir">Continuar</a></p></body>
+</html>

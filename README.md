@@ -12,30 +12,26 @@ HTML + CSS + JavaScript (módulos ES), sem build. Segue o `FRONTEND_DESIGN.md` e
    `http://localhost:3000` e `http://localhost:5173`. Abra **http://localhost:5173** (não `127.0.0.1`).
    Outra origem? Suba o backend com `CORS_ORIGINS=http://localhost:5500` (variável de ambiente, sem alterar código).
 
-## Endpoints usados (todos existem no backend)
-| Tela | Endpoint |
-|---|---|
-| Login / sessão | `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /me` |
-| Senha temporária | `PATCH /me/senha` |
-| Aluno — início | `GET /me/aulas?perfil=ESTUDANTE`, `GET /me/matriculas`, `GET /me/matriculas/{id}/presencas` |
-| Aluno — check-in | `POST /aulas/{id}/checkin` `{codigo}` |
-| Aluno — disciplina | `GET /me/matriculas/{id}/presencas` |
-| Professor — início | `GET /me/aulas?perfil=PROFESSOR`, `POST /aulas/{id}/abrir-chamada`, `POST /aulas/{id}/encerrar-chamada`, `GET /aulas/{id}/chamada` |
-| Professor — pauta | `GET /aulas/{id}`, `GET /aulas/{id}/presencas`, `GET /turmas/{id}/matriculas` |
+## Telas e endpoints
+Todos os endpoints do backend são usados, **exceto** (por decisão): BLE (`POST /me/token-ble`, `POST /aulas/{id}/detectar-presenca` — exclusivo do app mobile)
+e `POST /admin/manutencao/limpar-dados` (exige o cabeçalho `X-Confirmacao`, que o CORS do backend não libera).
 
-## Comportamentos importantes
-- O **código da chamada** é fixo (6 caracteres) e tem prazo; a tela mostra contagem regressiva (não há rotação a cada 30 s).
-  Depois de expirado o backend encerra a chamada sozinho e registra falta para quem não marcou.
-- **Fechar chamada** gera falta para os alunos sem registro (confirmação na tela).
-- O aluno registra presença digitando o código no navegador (BLE é exclusivo do app mobile e não é usado na web).
-- Usuário com mais de um perfil (aluno e professor) vê um botão para alternar.
-- Usuário somente administrador vê um aviso: não há painel administrativo nesta versão.
-- Tokens JWT ficam em `sessionStorage`; o `access token` é renovado automaticamente ao expirar.
-- Datas/horas são exibidas como o backend envia (hora de Brasília), com segundos nos registros.
+| Perfil | Telas |
+|---|---|
+| Público | Login, Esqueci minha senha (`/auth/esqueci-senha`), Nova senha pelo link do e-mail (`/auth/redefinir-senha`) |
+| Todos | Perfil: nome/e-mail (`PATCH /me`), trocar senha, sair de todos os dispositivos (`/auth/logout-todos`) · alternar entre perfis (aluno, professor, administrador) |
+| Aluno | Início (presença de hoje + check-in), Disciplina (frequência, notas e avaliações), Aulas (agenda `GET /aulas`), Boletim (+ exportar PDF/CSV), Histórico, Grade semanal |
+| Professor | Aulas do dia (com seletor de data), Minhas turmas, Turma (aulas, matriculados, frequência, avaliações e notas, diário de classe, horários, encerrar turma, exportar diário/notas), Pauta da aula (chamada, conteúdo, cancelamento, lançamento manual de presenças), Matrícula do aluno, Grade semanal |
+| Administrador | Usuários (criar, editar, desativar/reativar, trocar/resetar senha, desbloquear), Estudantes (situação, matrículas, boletim, histórico, grade), Professores (turmas, grade), Cursos (matriz curricular), Disciplinas (pré-requisitos), Períodos letivos (iniciar/encerrar), Dias não letivos, Turmas (tudo do professor + criar, editar, iniciar, gerar aulas, reabrir, cancelar, horários, matricular), Matrículas (trancar/destrancar/cancelar), Aulas (criar reposição/extra, reabrir chamada), Auditoria (filtros + antes/depois), Diagnóstico |
+
+### Link de redefinição de senha
+O backend envia `RESET_PASSWORD_URL + token` (padrão `http://localhost:5173/redefinir-senha?token=`). A página `redefinir-senha/index.html`
+repassa o token para a tela `#redefinir/<token>`. No GitHub Pages, defina no Render `RESET_PASSWORD_URL=https://SEU-USUARIO.github.io/REPOSITORIO/redefinir-senha?token=`.
 
 ## Estrutura
 `css/styles.css` tokens e componentes · `js/config.js` URL da API · `js/http.js` cliente HTTP (JWT + refresh) ·
-`js/api.js` endpoints · `js/format.js` formatação · `js/ui/layout.js` · `js/pages/` login, aluno, professor · `js/main.js` rotas por perfil
+`js/api.js` endpoints · `js/format.js` formatação · `js/ui/layout.js` menu por perfil · `js/ui/kit.js` componentes (modal de formulário, tabela, paginação, filtros, rótulos dos enums) ·
+`js/pages/` login, perfil, aluno, professor, turma (compartilhada), aula (compartilhada), admin · `js/main.js` rotas por perfil · `redefinir-senha/` destino do link do e-mail
 
 ## Publicação (GitHub Pages + Render)
 - `js/config.js` aponta para `https://automacao-presenca-backend.onrender.com`.
